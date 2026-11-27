@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 # matplotlibwx.py
 # by Yukiharu Iwamoto
-# 2026/11/20 10:40:46 PM
+# 2026/11/21 5:54:51 PM
 
 # Macの場合，文字入力後に引用符が勝手に変わったりしてうまく動かない．
 # 「システム環境設定」→「キーボード」→「ユーザー辞書」→「スマート引用符とスマートダッシュを使用」のチェックを外す．
 
-version = "2026/11/20 10:40:46 PM"
+version = "2026/11/21 5:54:51 PM"
 
 import os
 
@@ -827,7 +827,7 @@ def common_setting(
             if r_auto:
                 r = math.ceil(r / t) * t
             plt.xlim(l, r)
-            #            plt.gca().xaxis.set_major_formatter(ticker.FormatStrFormatter('%g'))
+            #            plt.gca().xaxis.set_major_formatter(ticker.FormatStrFormatter("%g"))
             plt.gca().xaxis.set_major_formatter(
                 ticker.ScalarFormatter(useMathText=True)
             )
@@ -875,7 +875,7 @@ def common_setting(
             if r_auto:
                 r = math.ceil(r / t) * t
             plt.ylim(l, r)
-            #            plt.gca().yaxis.set_major_formatter(ticker.FormatStrFormatter('%g'))
+            #            plt.gca().yaxis.set_major_formatter(ticker.FormatStrFormatter("%g"))
             plt.gca().yaxis.set_major_formatter(
                 ticker.ScalarFormatter(useMathText=True)
             )
@@ -1547,7 +1547,7 @@ def plot_vector(
                 plt.clim(l, r)  # plt.clim should be called last
                 t = np.arange(l, r + 0.1 * t, t)
                 t[np.abs(t) < 1.0e-10 * abs(r - l)] = 0.0
-                #                cbar = plt.colorbar(ticks = t, extend = 'both', format = ticker.FormatStrFormatter('%g'))
+                #                cbar = plt.colorbar(ticks = t, extend = 'both', format = ticker.FormatStrFormatter("%g"))
                 cbar = plt.colorbar(
                     ticks=t,
                     extend="both",
@@ -1589,7 +1589,7 @@ def plot_vector(
             X=legend[0],
             Y=legend[1],
             U=legend[2],
-            label=("" if legend[2] == 1.0 else "{:g}".format(legend[2]))
+            label=("" if legend[2] == 1.0 else f"{legend[2]:g}")
             + (legend[3] if legend[3] is not None else ""),
             coordinates="axes",
             labelpos="E",
@@ -2065,12 +2065,12 @@ def evaluate_plot_settings(s, dir_name="."):
                     s[i]["structured_grid"] = (-1, -1) if s[i]["grid_pattern"] else None
                     del s[i]["grid_pattern"]
             elif s[i]["type"] not in ("global", "scatter", "vector"):
-                print("Unknown value '%s' for key 'type'." % s[i]["type"])
+                print(f'Unknown value "{s[i]["type"]}" for key "type".')
         except:
-            print("No key 'type' in dictionary.")
+            print('No key "type" in dictionary.')
             quit()
     if s[0]["type"] != "global":
-        print("No value 'global' for key 'type'.")
+        print('No value "global" for key "type".')
         quit()
     if "texts" in s[0] and s[0]["texts"] is not None:
         if type(s[0]["texts"][0]) is not tuple:
@@ -2235,56 +2235,48 @@ def load_plot_settings(file_name):
 def make_script(s, file_name):
     file_name = correct_file_name_in_unicode(file_name)  # unicode
     with codecs.open(file_name, "w", encoding="UTF-8") as f:
-        f.write("#!/usr/bin/env python\n# -*- coding: utf-8 -*-\n\n")
-        f.write("import sys\n")
-        f.write("if sys.platform == 'darwin':\n")
-        f.write("    import unicodedata\n")
-        f.write("import os\n")
-        f.write("def decode_if_necessary(s):\n")
         f.write(
+            "#!/usr/bin/env python\n# -*- coding: utf-8 -*-\n\n"
+            "import sys\n"
+            "if sys.platform == 'darwin':\n"
+            "    import unicodedata\n"
+            "import os\n"
+            "def decode_if_necessary(s):\n"
             "    return s.decode('CP932' if sys.platform == 'win32' else 'UTF-8') if sys.version_info.major <= 2 else s\n"
-        )
-        f.write(
             "cwd = os.path.dirname(os.path.realpath(decode_if_necessary(__file__)))\n"
+            "if sys.platform == 'darwin':\n"
+            "    # 濁点なし文字と濁点に分離されている文字->濁点付きの文字\n"
+            "    cwd = unicodedata.normalize('NFC', cwd)\n"
+            "elif sys.platform == 'win32':\n"
+            "    cwd = cwd.replace(os.sep, os.altsep)\n"
+            "os.chdir(cwd) # 作業フォルダをこのファイルがあるフォルダにする\n"
+            "\n"
         )
-        f.write("if sys.platform == 'darwin':\n")
-        f.write("    # 濁点なし文字と濁点に分離されている文字->濁点付きの文字\n")
-        f.write("    cwd = unicodedata.normalize('NFC', cwd)\n")
-        f.write("elif sys.platform == 'win32':\n")
-        f.write("    cwd = cwd.replace(os.sep, os.altsep)\n")
-        f.write("os.chdir(cwd) # 作業フォルダをこのファイルがあるフォルダにする\n\n")
         import_file = correct_file_name_in_unicode(
             os.path.realpath(decode_if_necessary(__file__))
         )
         f.write(
-            "##### %sがある場所，必要に応じて書き換える #####\n"
-            % os.path.basename(import_file)
+            f"##### {os.path.basename(import_file)}がある場所，必要に応じて書き換える #####\n"
+            f'sys.path.append("{os.path.dirname(import_file)}")\n'
         )
-        f.write("sys.path.append(u'%s')\n" % os.path.dirname(import_file))
         module_name = os.path.splitext(os.path.basename(import_file))[0]  # unicode
-        f.write("import %s\n" % module_name)
-        f.write("\nif __name__ == '__main__':\n")
+        f.write(f"import {module_name}\n\nif __name__ == '__main__':\n")
+        s = s.strip().replace("\n", '"\n        r"')
         f.write(
-            '    s = (\n        r"%s"\n    )\n'
-            % s.strip().replace("\n", '" +\n        r"')
-        )
-        f.write("    # プロット，画像を表示させたい場合はshow = Trueにする\n")
-        f.write(
-            "    %s.plot(%s.evaluate_plot_settings(s, u'.'), show = False)\n"
-            % (module_name, module_name)
-        )
-        f.write("    # gifアニメーションを作る\n")
-        f.write(
-            "#    "
-            + module_name
-            + ".make_gif_from_pngs(\n"
-            + "#        png_file_lists = [u'a1.png', u'a2.png', ...], # 元データであるpngファイルのリスト，要変更\n"
-            + "#        gif_file_name = u'a.gif', # 作られるgifアニメーションファイル名，要変更\n"
-            + "#        duration_ms = 400, # 1コマあたりの時間 [ms]，必要に応じて変更\n"
-            + "#        loop = 0, # 繰り返し回数，必要に応じて変更\n"
-            + "#        remove = False, # 元データであるpngファイルを消したいときはTrueにする\n"
-            + "#        show = False # gifアニメーションを表示させたい場合はTrueにする\n"
-            + "#    )\n"
+            "    s = (\n"
+            f'        r"{s}"\n'
+            "    )\n"
+            "    # プロット，画像を表示させたい場合はshow = Trueにする\n"
+            f'    {module_name}.plot({module_name}.evaluate_plot_settings(s, "."), show = False)\n'
+            "    # gifアニメーションを作る\n"
+            f"#    {module_name}.make_gif_from_pngs(\n"
+            '#        png_file_lists = ["a1.png", "a2.png", ...], # 元データであるpngファイルのリスト，要変更\n'
+            '#        gif_file_name = "a.gif", # 作られるgifアニメーションファイル名，要変更\n'
+            "#        duration_ms = 400, # 1コマあたりの時間 [ms]，必要に応じて変更\n"
+            "#        loop = 0, # 繰り返し回数，必要に応じて変更\n"
+            "#        remove = False, # 元データであるpngファイルを消したいときはTrueにする\n"
+            "#        show = False # gifアニメーションを表示させたい場合はTrueにする\n"
+            "#    )\n"
         )
 
 
@@ -2294,361 +2286,238 @@ def make_template(file_name="template.txt"):
         file_name += ".txt"
     s = os.path.splitext(os.path.basename(file_name))[0]
     with codecs.open(file_name, "w", encoding="UTF-8") as f:
-        f.write("{\n")
-        f.write("# 全体の設定\n")
-        f.write("    'type': 'global',\n")
         f.write(
+            "{\n"
+            "# 全体の設定\n"
+            "    'type': 'global',\n"
             "# 'png_file_name': 'figure.png'\n"
-            + "#     → figure.png という名前のpng画像ファイルにグラフを保存する，このファイルからの相対パス\n"
-        )
-        f.write(
+            "#     → figure.png という名前のpng画像ファイルにグラフを保存する，このファイルからの相対パス\n"
             "# 'png_file_name': None # → 画像ファイルを保存せず，matplotlibのビューワーにグラフを表示する\n"
-        )
-        f.write("    'png_file_name': '%s_example.png',\n" % s)
-        f.write("# 'fig_size': None # → 図の大きさを指定しない\n")
-        f.write("# 'fig_size': (4, 4) # → 図の大きさ縦4インチ，横4インチにする\n")
-        f.write("    'fig_size': None,\n")
-        f.write("# データファイル中で読み飛ばす行の先頭文字\n")
-        f.write("    'skip': '#',\n")
-        f.write("# 'delimiter': None # → 半角スペースかタブ区切りでデータを読み込む\n")
-        f.write("# 'delimiter': ',' # → コンマ区切りでデータを読み込む\n")
-        f.write("    'delimiter': None,\n")
-        f.write("# 'terminator': None # → 最後の行まで読み込む\n")
-        f.write(
+            f"    'png_file_name': '{s}_example.png',\n"
+            "# 'fig_size': None # → 図の大きさを指定しない\n"
+            "# 'fig_size': (4, 4) # → 図の大きさ縦4インチ，横4インチにする\n"
+            "    'fig_size': None,\n"
+            "# データファイル中で読み飛ばす行の先頭文字\n"
+            "    'skip': '#',\n"
+            "# 'delimiter': None # → 半角スペースかタブ区切りでデータを読み込む\n"
+            "# 'delimiter': ',' # → コンマ区切りでデータを読み込む\n"
+            "    'delimiter': None,\n"
+            "# 'terminator': None # → 最後の行まで読み込む\n"
             "# 'terminator': '!!STOP' # → !!STOPという文字が含まれる行が出てきたら読み込み終了\n"
-        )
-        f.write("    'terminator': '!!STOP',\n")
-        f.write(
+            "    'terminator': '!!STOP',\n"
             "# 'ranges': (None, (-1, 2), (-3, 8))\n"
-            + "#     → x軸の範囲を指定せず，y, z軸の範囲をそれぞれ-1 ≤ y ≤ 2, -3 ≤ z ≤ 8にする\n"
-        )
-        f.write("    'ranges': (None, None, None),\n")
-        f.write(
+            "#     → x軸の範囲を指定せず，y, z軸の範囲をそれぞれ-1 ≤ y ≤ 2, -3 ≤ z ≤ 8にする\n"
+            "    'ranges': (None, None, None),\n"
             "# 'ticks': (None, 0.5, 1) # → x軸の刻みを指定せず，y, z軸の刻みをそれぞれ0.5, 1にする\n"
-        )
-        f.write("    'ticks': (None, None, None),\n")
-        f.write("# 'log_scale': (False, True, True) # → y, z軸を対数軸にする\n")
-        f.write("    'log_scale': (False, False, False),\n")
-        f.write("# x, y, z軸のラベル，$\\mathsf{ と }$ の間に書くとTeX形式になる\n")
-        f.write("    'labels': (r'x', r'y', r'z'),\n")
-        f.write(
+            "    'ticks': (None, None, None),\n"
+            "# 'log_scale': (False, True, True) # → y, z軸を対数軸にする\n"
+            "    'log_scale': (False, False, False),\n"
+            "# x, y, z軸のラベル，$\\mathsf{ と }$ の間に書くとTeX形式になる\n"
+            "    'labels': (r'x', r'y', r'z'),\n"
             "# x, y軸の目盛線，(True, False) → x軸の目盛線を長く描き，y軸は刻みだけ描く\n"
-        )
-        f.write("    'grids': (False, False),\n")
-        f.write("# 'aspect': 'auto' # → グラフの縦横比を特に指定しない\n")
-        f.write("# 'aspect': 'equal' # → x, y軸方向に1進む長さを等しくする\n")
-        f.write("# 'aspect': 3.0 # → y軸方向に1進む長さをx軸のそれの3.0倍にする\n")
-        f.write("    'aspect': 'equal',\n")
-        f.write(
+            "    'grids': (False, False),\n"
+            "# 'aspect': 'auto' # → グラフの縦横比を特に指定しない\n"
+            "# 'aspect': 'equal' # → x, y軸方向に1進む長さを等しくする\n"
+            "# 'aspect': 3.0 # → y軸方向に1進む長さをx軸のそれの3.0倍にする\n"
+            "    'aspect': 'equal',\n"
             "# 'title': 'graph for $\\mathsf{a_{xy}^2}$'\n"
-            + "#     → グラフの上に書く題名，$\\mathsf{ と }$ の間に書くとTeX形式になる\n"
-        )
-        f.write("# 'title': None # → グラフの上に題名を書かない\n")
-        f.write("    'title': None,\n")
-        f.write(
-            "# 'legend_location': (1, 1) # → グラフ左/下端を0，右/上端を1とした座標に対して，凡例の左上を(1, 1)に指定する\n"
-        )
-        f.write(
-            "# 'legend_location': (1, None) # → グラフ左/下端を0，右/上端を1とした座標に対して，凡例の左をグラフの右端に指定する\n"
-        )
-        f.write("# 'legend_location': None # → 凡例の場所を指定しない\n")
-        f.write("    'legend_location': None,\n")
-        f.write(
+            "#     → グラフの上に書く題名，$\\mathsf{ と }$ の間に書くとTeX形式になる\n"
+            "# 'title': None # → グラフの上に題名を書かない\n"
+            "    'title': None,\n"
+            "# 'legend_location': (1, 1) "
+            "# → グラフ左/下端を0，右/上端を1とした座標に対して，凡例の左上を(1, 1)に指定する\n"
+            "# 'legend_location': (1, None) "
+            "# → グラフ左/下端を0，右/上端を1とした座標に対して，凡例の左をグラフの右端に指定する\n"
+            "# 'legend_location': None # → 凡例の場所を指定しない\n"
+            "    'legend_location': None,\n"
             "# 'graph_edges': (0.1, 0.2, 0.8, 0.9)\n"
-            + "#     → 画面左/下端を0，右/上端を1とした座標に対して，グラフの左，下，右，上端をそれぞれ0.1, 0.2, 0.8, 0.9に指定する\n"
-        )
-        f.write(
+            "#     → 画面左/下端を0，右/上端を1とした座標に対して，"
+            "グラフの左，下，右，上端をそれぞれ0.1, 0.2, 0.8, 0.9に指定する\n"
             "# 'graph_edges': (None, None, 0.7, None)\n"
-            + "#     → 画面左/下端を0，右/上端を1とした座標に対して，グラフの右端を0.7に指定する\n"
-        )
-        f.write("# 'graph_edges': None # → グラフの端を指定しない\n")
-        f.write("    'graph_edges': None,\n")
-        f.write(
-            "# 'texts': (('axes', 0.1, 0.8, 'l', r'$\\mathsf{a/b}$', "
-            + "{:g}, {:d}),\n".format(plt.rcParams["font.size"], zorder_others)
-            + "#           ('data', 0.5, 0.1, 'c', r'exp.', {:g}, {:d}),\n".format(
-                plt.rcParams["font.size"], zorder_others
-            )
-            + "#           ('data', 0.7, 0.9, 'r', r'theory', {:g}, {:d}),)\n".format(
-                plt.rcParams["font.size"] + 2.0, zorder_others + 1
-            )
-            + "#     → axes座標で(0.1, 0.8), data座標で(0.5, 0.1), data座標で(0.7, 0.9)の場所に\n"
-            "#       それぞれ左揃え，中央揃え，右揃え，zorder = {:d}, {:d}, {:d}，".format(
-                zorder_others, zorder_others, zorder_others + 1
-            )
-            + "サイズ{:g}, {:g}, {:g}の文字を書く\n".format(
-                plt.rcParams["font.size"],
-                plt.rcParams["font.size"],
-                plt.rcParams["font.size"] + 2.0,
-            )
-            + "#     * axes座標はグラフ枠の左下を(0, 0), 右上を(1, 1)にとる座標，data座標はふつうのx, y座標\n"
-        )
-        f.write("# 'texts': None # 書く文字はない\n")
-        f.write(
-            "    'texts': (('axes', 0.05, 0.9, 'l', r'test', {:g}, {:d}),),\n".format(
-                plt.rcParams["font.size"], zorder_others
-            )
-        )
-        f.write(
-            "# 'arrows': (('axes', 0.1, 0.2, 0.4, 0.3, 2.0, '-', 5.0, {:d}),\n".format(
-                zorder_others
-            )
-            + "#            ('data', 0.1, 0.3, 0.4, 0.4, 1.0, '--', 0.0, {:d}),)\n".format(
-                zorder_others + 1
-            )
-            + "#     → axes座標で(0.1, 0.2)から(0.4, 0.3)に線幅2.0，実線，矢の幅5.0，"
-            + "zorder = {:d}の矢印，\n".format(zorder_others)
-            + "#       data座標で(0.1, 0.3)から(0.4, 0.4)に線幅1.0，破線，矢の幅0.0，"
-            + "zorder = {:d}の矢印(=直線)を描く\n".format(zorder_others + 1)
-            + "#     * axes座標はグラフ枠の左下を(0, 0), 右上を(1, 1)にとる座標，data座標はふつうのx, y座標\n"
-            + "#     * 線種の指定方法は散布図のline_styleと同じ\n"
-        )
-        f.write("# 'arrows': None # 描く矢印はない\n")
-        f.write(
-            "    'arrows': (('axes', 0.1, 0.2, 0.4, 0.3, 2.0, ':', 24.0, {:d}),),\n".format(
-                zorder_others
-            )
-        )
-        f.write(
-            "# 'ellipses': (('data', 0.1, 0.2, 0.6, 0.4, 20.0, 1.0, True, {:d}),)\n".format(
-                zorder_others
-            )
-            + "#     → data座標で(0.1, 0.2)に中心があり，data座標で幅0.6，高さ0.4で20.0度反時計回りに回転させた線幅1.0，\n"
-            + "#       塗りつぶしあり，zorder = {:d}の楕円を描く\n".format(
-                zorder_others
-            )
-            + "#     * axes座標はグラフ枠の左下を(0, 0), 右上を(1, 1)にとる座標，data座標はふつうのx, y座標\n"
-        )
-        f.write("# 'ellipses': None # 描く楕円はない\n")
-        f.write(
-            "    'ellipses': (('axes', 0.8, 0.4, 0.2, 0.1, 45.0, 1.0, False, {:d}),),\n".format(
-                zorder_others
-            )
-        )
-        f.write(
-            "# 'polygons': (('data', [0.1, 0.1, 0.3, 0.1, 0.2, 0.4], 1.0, False, {:d}),)\n".format(
-                zorder_others
-            )
-            + "#     → data座標で(0.1, 0.1), (0.3, 0.1), (0.2, 0.4)に頂点があり，線幅1.0，塗りつぶしなし，"
-            + "zorder = {:d}の多角形を描く\n".format(zorder_others)
-            + "#     * axes座標はグラフ枠の左下を(0, 0), 右上を(1, 1)にとる座標，data座標はふつうのx, y座標\n"
-        )
-        f.write("# 'polygons': None # 描く多角形はない\n")
-        f.write(
-            "    'polygons': (('axes', [0.2, 0.2, 0.2, 0.4, 0.3, 0.3], 1.5, True, {:d}),),\n".format(
-                zorder_others
-            )
-        )
-        f.write(
-            "# 'naca4': (('2412', 'axes', 0.1, 0.1, 0.3, 0.1, 1.0, True, {:d}),)\n".format(
-                zorder_others
-            )
-            + "#     → axes座標で前縁，後縁がそれぞれ(0.1, 0.1), (0.3, 0.1)にあり，線幅1.0，塗りつぶしあり，\n"
-            + "#       zorder = {:d}のNACA2412翼を描く\n".format(zorder_others)
-            + "#     * axes座標はグラフ枠の左下を(0, 0), 右上を(1, 1)にとる座標，data座標はふつうのx, y座標\n"
-        )
-        f.write("# 'naca4': None # 描くNACA4桁系列翼はない\n")
-        f.write(
-            "    'naca4': (('4415', 'data', -0.6, 0.4, -0.1, 0.1, 1.2, True, {:d}),),\n".format(
-                zorder_others
-            )
-        )
-        f.write(
+            "#     → 画面左/下端を0，右/上端を1とした座標に対して，グラフの右端を0.7に指定する\n"
+            "# 'graph_edges': None # → グラフの端を指定しない\n"
+            "    'graph_edges': None,\n"
+            "# 'texts': (('axes', 0.1, 0.8, 'l', r'$\\mathsf{a / b}$', "
+            f"{plt.rcParams['font.size']}, {zorder_others}),\n"
+            "#           ('data', 0.5, 0.1, 'c', r'exp.', "
+            f"{plt.rcParams['font.size']}, {zorder_others}),\n"
+            "#           ('data', 0.7, 0.9, 'r', r'theory', "
+            f"{plt.rcParams['font.size'] + 2.0}, {zorder_others + 1}),)\n"
+            "#     → axes座標で(0.1, 0.8), data座標で(0.5, 0.1), data座標で(0.7, 0.9)の場所に\n"
+            "#       それぞれ左揃え，中央揃え，右揃え，"
+            f"zorder = {zorder_others}, {zorder_others}, {zorder_others + 1}，"
+            f"サイズ{plt.rcParams['font.size']}, {plt.rcParams['font.size']}, "
+            f"{plt.rcParams['font.size'] + 2.0}の文字を書く\n"
+            "#     * axes座標はグラフ枠の左下を(0, 0), 右上を(1, 1)にとる座標，data座標はふつうのx, y座標\n"
+            "# 'texts': None # 書く文字はない\n"
+            "    'texts': (('axes', 0.05, 0.9, 'l', r'test', "
+            f"{plt.rcParams['font.size']}, {zorder_others}),),\n"
+            f"# 'arrows': (('axes', 0.1, 0.2, 0.4, 0.3, 2.0, '-', 5.0, {zorder_others}),\n"
+            f"#            ('data', 0.1, 0.3, 0.4, 0.4, 1.0, '--', 0.0, {zorder_others + 1}),)\n"
+            "#     → axes座標で(0.1, 0.2)から(0.4, 0.3)に線幅2.0，実線，矢の幅5.0，"
+            f"zorder = {zorder_others}の矢印，\n"
+            "#       data座標で(0.1, 0.3)から(0.4, 0.4)に線幅1.0，破線，矢の幅0.0，"
+            f"zorder = {zorder_others + 1}の矢印(=直線)を描く\n"
+            "#     * axes座標はグラフ枠の左下を(0, 0), 右上を(1, 1)にとる座標，data座標はふつうのx, y座標\n"
+            "#     * 線種の指定方法は散布図のline_styleと同じ\n"
+            "# 'arrows': None # 描く矢印はない\n"
+            f"    'arrows': (('axes', 0.1, 0.2, 0.4, 0.3, 2.0, ':', 24.0, {zorder_others}),),\n"
+            f"# 'ellipses': (('data', 0.1, 0.2, 0.6, 0.4, 20.0, 1.0, True, {zorder_others}),)\n"
+            "#     → data座標で(0.1, 0.2)に中心があり，data座標で幅0.6，高さ0.4で20.0度反時計回りに回転させた線幅1.0，\n"
+            f"#       塗りつぶしあり，zorder = {zorder_others}の楕円を描く\n"
+            "#     * axes座標はグラフ枠の左下を(0, 0), 右上を(1, 1)にとる座標，data座標はふつうのx, y座標\n"
+            "# 'ellipses': None # 描く楕円はない\n"
+            f"    'ellipses': (('axes', 0.8, 0.4, 0.2, 0.1, 45.0, 1.0, False, {zorder_others}),),\n"
+            f"# 'polygons': (('data', [0.1, 0.1, 0.3, 0.1, 0.2, 0.4], 1.0, False, {zorder_others}),)\n"
+            "#     → data座標で(0.1, 0.1), (0.3, 0.1), (0.2, 0.4)に頂点があり，線幅1.0，塗りつぶしなし，"
+            f"zorder = {zorder_others}の多角形を描く\n"
+            "#     * axes座標はグラフ枠の左下を(0, 0), 右上を(1, 1)にとる座標，data座標はふつうのx, y座標\n"
+            "# 'polygons': None # 描く多角形はない\n"
+            f"    'polygons': (('axes', [0.2, 0.2, 0.2, 0.4, 0.3, 0.3], 1.5, True, {zorder_others}),),\n"
+            f"# 'naca4': (('2412', 'axes', 0.1, 0.1, 0.3, 0.1, 1.0, True, {zorder_others}),)\n"
+            "#     → axes座標で前縁，後縁がそれぞれ(0.1, 0.1), (0.3, 0.1)にあり，線幅1.0，塗りつぶしあり，\n"
+            f"#       zorder = {zorder_others}のNACA2412翼を描く\n"
+            "#     * axes座標はグラフ枠の左下を(0, 0), 右上を(1, 1)にとる座標，data座標はふつうのx, y座標\n"
+            "# 'naca4': None # 描くNACA4桁系列翼はない\n"
+            f"    'naca4': (('4415', 'data', -0.6, 0.4, -0.1, 0.1, 1.2, True, {zorder_others}),),\n"
             "# 'param_dict': {'a': 10.0, 'b': 2.2}\n"
-            + "#     → ファイル読み取り列指定を数式で行う際に，パラメータa, bをそれぞれ10.0, 2.2として使う\n"
-        )
-        f.write("# 'param_dict': None # 使うパラメータはない\n")
-        f.write("    'param_dict': None,\n")
-        f.write("},\n")
-        f.write(
+            "#     → ファイル読み取り列指定を数式で行う際に，パラメータa, bをそれぞれ10.0, 2.2として使う\n"
+            "# 'param_dict': None # 使うパラメータはない\n"
+            "    'param_dict': None,\n"
+            "},\n"
             "# '以下の散布図，ベクトル線図，等高線図の辞書（{から}まで）を必要な数だけ作る\n"
-        )
-        f.write("{\n")
-        f.write("# 散布図\n")
-        f.write("    'type': 'scatter',\n")
-        f.write(
-            "# {:d} ≤ zorder ≤ {:d}，zorderが大きいほど前面に描く\n".format(
-                zorder_min, zorder_max
-            )
-        )
-        f.write("    'zorder': 10,\n")
-        f.write("# データファイル名，このファイルからの相対パス\n")
-        f.write("    'file_name': '%s_example1.txt',\n" % s)
-        f.write("# <テキストファイルの場合>\n")
-        f.write(
+            "{\n"
+            "# 散布図\n"
+            "    'type': 'scatter',\n"
+            f"# {zorder_min} ≤ zorder ≤ {zorder_max}，zorderが大きいほど前面に描く\n"
+            "    'zorder': 10,\n"
+            "# データファイル名，このファイルからの相対パス\n"
+            f"    'file_name': '{s}_example1.txt',\n"
+            "# <テキストファイルの場合>\n"
             "#  'columns': ('$1/$2*sqrt($3)', '4')\n"
-            + "#     → 1列目の値/2列目の値*3列目の値の平方根，4列目の値をそれぞれx, y軸のデータに使う\n"
-        )
-        f.write(
+            "#     → 1列目の値/2列目の値*3列目の値の平方根，4列目の値をそれぞれx, y軸のデータに使う\n"
             "#  'columns': ('1', '2', '5')\n"
-            + "#     → 【記号の色や大きさでz軸の値を表したい時】1列目，2列目，5列目の値をそれぞれx, y, z軸のデータに使う\n"
-        )
-        f.write(
+            "#     → 【記号の色や大きさでz軸の値を表したい時】1列目，2列目，5列目の値をそれぞれx, y, z軸のデータに使う\n"
             "# <エクセルファイル（拡張子がxlsまたはxlsx）またはcsvファイルの場合>\n"
-        )
-        f.write(
             "#  'columns': ('1!A2', 'sqrt(1!B2)')\n"
-            + "#     → 1枚目のシートのセルA2から下の値，B2から下の値の平方根をそれぞれx, y軸のデータに使う\n"
-        )
-        f.write("    'columns': (1, 2),\n")
-        f.write(
+            "#     → 1枚目のシートのセルA2から下の値，B2から下の値の平方根をそれぞれx, y軸のデータに使う\n"
+            "    'columns': (1, 2),\n"
             "# 'err_columns': ((3, 4), (5, 6))\n"
-            + "#     → 3, 4, 5, 6列目の値をそれぞれx方向-, +側，y方向-, +側誤差棒のデータに使う\n"
-        )
-        f.write(
+            "#     → 3, 4, 5, 6列目の値をそれぞれx方向-, +側，y方向-, +側誤差棒のデータに使う\n"
             "# 'err_columns': (None, 5) # → 5列目の値をy方向-+両側誤差棒のデータに使う\n"
+            "# 'err_columns': None # → 誤差棒をつけない\n"
+            "    'err_columns': None,\n"
+            "# 'every': 2 # → 2行毎にデータを読み込む\n"
+            "    'every': 1,\n"
         )
-        f.write("# 'err_columns': None # → 誤差棒をつけない\n")
-        f.write("    'err_columns': None,\n")
-        f.write("# 'every': 2 # → 2行毎にデータを読み込む\n")
-        f.write("    'every': 1,\n")
         for i, j in zip(markers[:-1], markers_wx[:-1]):
-            f.write("# 'marker': '" + i + "' # → データ点に" + j + "記号をつける\n")
-        f.write("# 'marker': None # → データ点に記号をつけない\n")
-        f.write("    'marker': 'o',\n")
-        f.write("# 'marker_size': None # → 記号の大きさを指定しない\n")
-        f.write("# 'marker_size': 8.0 # → 記号の大きさを8.0ポイントにする\n")
-        f.write("    'marker_size': None,\n")
-        f.write("# 'marker_color': 'white' # → 記号を白で塗りつぶす\n")
+            f.write(f"# 'marker': '{i}' # → データ点に{j}記号をつける\n")
         f.write(
+            "# 'marker': None # → データ点に記号をつけない\n"
+            "    'marker': 'o',\n"
+            "# 'marker_size': None # → 記号の大きさを指定しない\n"
+            "# 'marker_size': 8.0 # → 記号の大きさを8.0ポイントにする\n"
+            "    'marker_size': None,\n"
+            "# 'marker_color': 'white' # → 記号を白で塗りつぶす\n"
             "# 'marker_color': (1.0, 0.1, 0.1) # → 記号を(R, G, B)で指定した色で塗りつぶす，0 ≤ R, G, B ≤ 1\n"
-        )
-        f.write("    'marker_color': 'white',\n")
-        f.write("# 'marker_edge_color': 'red' # → 記号の輪郭の色を赤にする\n")
-        f.write("# 'marker_edge_color': 'none' # → 記号の輪郭を付けない\n")
-        f.write(
+            "    'marker_color': 'white',\n"
+            "# 'marker_edge_color': 'red' # → 記号の輪郭の色を赤にする\n"
+            "# 'marker_edge_color': 'none' # → 記号の輪郭を付けない\n"
             "# 'marker_edge_color': (1.0, 0.1, 0.1) "
-            + "# → 記号の輪郭の色を(R, G, B)で指定した色にする，0 ≤ R, G, B ≤ 1\n"
+            "# → 記号の輪郭の色を(R, G, B)で指定した色にする，0 ≤ R, G, B ≤ 1\n"
+            "    'marker_edge_color': 'red',\n"
+            "# 'line_style': None # → データ点を線でつながない\n"
         )
-        f.write("    'marker_edge_color': 'red',\n")
-        f.write("# 'line_style': None # → データ点を線でつながない\n")
         for i, j in zip(line_styles[:-1], line_styles_wx[:-1]):
-            f.write("# 'line_style': '%s' # → データ点を%sでつなぐ\n" % (i, j))
-        f.write("    'line_style': None,\n")
-        f.write("# 'line_color': 'red' # → 線の色を赤にする\n")
+            f.write(f"# 'line_style': '{i}' # → データ点を{j}でつなぐ\n")
         f.write(
+            "    'line_style': None,\n"
+            "# 'line_color': 'red' # → 線の色を赤にする\n"
             "# 'line_color': (1.0, 0.1, 0.1) # → 線の色を(R, G, B)で指定した色にする，0 ≤ R, G, B ≤ 1\n"
+            "    'line_color': 'red',\n"
         )
-        f.write("    'line_color': 'red',\n")
         for i, j in zip(by_what_show_z, by_what_show_z_wx):
-            f.write("# 'show_z_by': '%s' # → %sでz軸の値を表す\n" % (i, j))
-        f.write("# 'show_z_by': None # → z軸の値はない\n")
-        f.write("    'show_z_by': None,\n")
+            f.write(f"# 'show_z_by': '{i}' # → {j}でz軸の値を表す\n")
         f.write(
+            "# 'show_z_by': None # → z軸の値はない\n"
+            "    'show_z_by': None,\n"
             "# 'marker_size_ratio': 5.0 # → (z軸最大値を表す記号の大きさ)/(z軸最小値を表す記号の大きさ)を5.0倍にする\n"
-        )
-        f.write(
             "# 'marker_size_ratio': None # → z軸最大値を表す記号の大きさを指定しない\n"
-        )
-        f.write("    'marker_size_ratio': None,\n")
-        f.write(
+            "    'marker_size_ratio': None,\n"
             "# 'label_in_legend': r'graph for $\\mathsf{a_{xy}^2}$'\n"
-            + "#     → 凡例に書くラベル，$\\mathsf{ と }$ の間に書くとTeX形式になる\n"
-        )
-        f.write("# 'label_in_legend': None # → 凡例に題名を書かない\n")
-        f.write("    'label_in_legend': None,\n")
-        f.write("},\n")
-        f.write("{\n")
-        f.write("# ベクトル線図\n")
-        f.write("    'type': 'vector',\n")
-        f.write(
-            "# {:d} ≤ zorder ≤ {:d}，zorderが大きいほど前面に描く\n".format(
-                zorder_min, zorder_max
-            )
-        )
-        f.write("    'zorder': 2,\n")
-        f.write("# ファイル名，このファイルからの相対パス\n")
-        f.write("    'file_name': '%s_example2.xlsx',\n" % s)
-        f.write("# <テキストファイルの場合>\n")
-        f.write(
+            "#     → 凡例に書くラベル，$\\mathsf{ と }$ の間に書くとTeX形式になる\n"
+            "# 'label_in_legend': None # → 凡例に題名を書かない\n"
+            "    'label_in_legend': None,\n"
+            "},\n"
+            "{\n"
+            "# ベクトル線図\n"
+            "    'type': 'vector',\n"
+            f"# {zorder_min} ≤ zorder ≤ {zorder_max}，zorderが大きいほど前面に描く\n"
+            "    'zorder': 2,\n"
+            "# ファイル名，このファイルからの相対パス\n"
+            f"    'file_name': '{s}_example2.xlsx',\n"
+            "# <テキストファイルの場合>\n"
             "#  'columns': (1, 2, 3, 4) # → 1, 2, 3, 4列目の値をそれぞれx, y軸，u, vのデータに使う\n"
-        )
-        f.write(
             "#  'columns': ('$1/$2', 'sqrt($3)*10', 3, 4)\n"
-            + "#     → 1列目の値/2列目の値，3列目の値の平方根*10, 3, 4列目の値をそれぞれx, y軸，u, vのデータに使う\n"
-        )
-        f.write(
+            "#     → 1列目の値/2列目の値，3列目の値の平方根*10, 3, 4列目の値をそれぞれx, y軸，u, vのデータに使う\n"
             "# <エクセルファイル（拡張子がxlsまたはxlsx）またはcsvファイルの場合>\n"
-        )
-        f.write(
             "#  'columns': ('1!A2', '1!B2', 'sqrt(1!C2)', '1!D2')\n"
-            + "#     → 1枚目のシートのセルA2から下の値，B2から下の値，C2から下の値の平方根，D2から下の値をそれぞれx, y軸，\n"
-            + "#       u, vのデータに使う\n"
-        )
-        f.write("    'columns': ('1!A3', '1!B3', '1!D3', '1!E3'),\n")
-        f.write("# 'every': 2 # → 2行毎にデータを読み込む\n")
-        f.write("    'every': 1,\n")
-        f.write("# 'color': 'red' # → 矢印の色を赤にする\n")
-        f.write(
+            "#     → 1枚目のシートのセルA2から下の値，B2から下の値，C2から下の値の平方根，D2から下の値をそれぞれx, y軸，\n"
+            "#       u, vのデータに使う\n"
+            "    'columns': ('1!A3', '1!B3', '1!D3', '1!E3'),\n"
+            "# 'every': 2 # → 2行毎にデータを読み込む\n"
+            "    'every': 1,\n"
+            "# 'color': 'red' # → 矢印の色を赤にする\n"
             "# 'color': (1.0, 0.1, 0.1) # → 矢印の色を(R, G, B)で指定した色にする，0 ≤ R, G, B ≤ 1\n"
-        )
-        f.write("# 'color': 'len' # → ベクトルの大きさに応じて矢印の色を虹色で変える\n")
-        f.write(
+            "# 'color': 'len' # → ベクトルの大きさに応じて矢印の色を虹色で変える\n"
             "# 'color': 'len1' # → ベクトルの大きさに応じて矢印の色を虹色で変え，表示する矢印の長さを全て1にする\n"
-        )
-        f.write("    'color': 'red',\n")
-        f.write("# ベクトルの長さにかける倍率，大きいほど長く表示される\n")
-        f.write("    'scale': 1.0,\n")
-        f.write(
+            "    'color': 'red',\n"
+            "# ベクトルの長さにかける倍率，大きいほど長く表示される\n"
+            "    'scale': 1.0,\n"
             "# legend: (0.8, 1.03, 1.0, r'$\\mathsf{u/U_m}$')\n"
-            + "#     → 矢印先端の横方向座標を0.8，縦方向座標を1.03として，長さ1.0の矢印で凡例を付ける\n"
-            + "#       座標はグラフ左/下端を0，右/上端を1とした座標で指定する\n"
-        )
-        f.write("# legend: None # → 凡例を付けない\n")
-        f.write("    'legend': (0.8, 1.03, 1.0, r'V'),\n")
-        f.write("},\n")
-        f.write("{\n")
-        f.write("# 等高線\n")
-        f.write("    'type': 'contour',\n")
-        f.write(
-            "# {:d} ≤ zorder ≤ {:d}，zorderが大きいほど前面に描く\n".format(
-                zorder_min, zorder_max
-            )
-        )
-        f.write("    'zorder': 1,\n")
-        f.write("# ファイル名，このファイルからの相対パス\n")
-        f.write("    'file_name': '%s_example2.xlsx',\n" % s)
-        f.write("# 'grid_pattern': True # → データが碁盤の目状に並んでいる\n")
-        f.write("# 'grid_pattern': False # → データが碁盤の目状に並んでいない\n")
-        f.write("    'grid_pattern': False,\n")
-        f.write(
+            "#     → 矢印先端の横方向座標を0.8，縦方向座標を1.03として，長さ1.0の矢印で凡例を付ける\n"
+            "#       座標はグラフ左/下端を0，右/上端を1とした座標で指定する\n"
+            "# legend: None # → 凡例を付けない\n"
+            "    'legend': (0.8, 1.03, 1.0, r'V'),\n"
+            "},\n"
+            "{\n"
+            "# 等高線\n"
+            "    'type': 'contour',\n"
+            f"# {zorder_min} ≤ zorder ≤ {zorder_max}，zorderが大きいほど前面に描く\n"
+            "    'zorder': 1,\n"
+            "# ファイル名，このファイルからの相対パス\n"
+            f"    'file_name': '{s}_example2.xlsx',\n"
+            "# 'grid_pattern': True # → データが碁盤の目状に並んでいる\n"
+            "# 'grid_pattern': False # → データが碁盤の目状に並んでいない\n"
+            "    'grid_pattern': False,\n"
             "# 'show_triangle': True # → データが碁盤の目状に並んでいない時に行う，デローニー分割した三角形を表示する\n"
-        )
-        f.write(
             "# 'show_triangle': False # → データが碁盤の目状に並んでいない時に行う，デローニー分割した三角形を表示しない\n"
-        )
-        f.write("    'show_triangle': False,\n")
-        f.write("# <テキストファイルの場合>\n")
-        f.write(
+            "    'show_triangle': False,\n"
+            "# <テキストファイルの場合>\n"
             "#  'columns': (1, 2, 3) # → 1, 2, 3列目の値をそれぞれx, y, z軸のデータに使う\n"
-        )
-        f.write(
             "#  'columns': ('$1/$2', 'sqrt($3)*10', 3)\n"
-            + "#     → 1列目の値/2列目の値，3列目の値の平方根*10, 3列目の値をそれぞれx, y, z軸のデータに使う\n"
-        )
-        f.write(
+            "#     → 1列目の値/2列目の値，3列目の値の平方根*10, 3列目の値をそれぞれx, y, z軸のデータに使う\n"
             "# <エクセルファイル（拡張子がxlsまたはxlsx）またはcsvファイルの場合>\n"
-        )
-        f.write(
             "#  'columns': ('1!A2', '1!B2', 'sqrt(1!C2)')\n"
             "#     → 1枚目のシートのセルA2から下の値，B2から下の値，C2から下の値の平方根をそれぞれx, y, z軸のデータに使う\n"
+            "    'columns': ('1!A3', '1!B3', '1!C3'),\n"
+            "# 'every': 2 # → 2行毎にデータを読み込む\n"
+            "    'every': 1,\n"
         )
-        f.write("    'columns': ('1!A3', '1!B3', '1!C3'),\n")
-        f.write("# 'every': 2 # → 2行毎にデータを読み込む\n")
-        f.write("    'every': 1,\n")
         for i, j in zip(paint_styles[:-1], paint_styles_wx[:-1]):
-            f.write("# 'paint': '%s' # → %sで塗る\n" % (i, j))
-        f.write("# 'paint': None # → %s\n" % paint_styles_wx[-1])
-        f.write("    'paint': 'rainbow',\n")
-        f.write("# 'smooth_paint': True # → 面塗りを滑らかにする\n")
-        f.write("    'smooth_paint': True,\n")
-        f.write("},\n")
+            f.write(f"# 'paint': '{i}' # → {j}で塗る\n")
+        f.write(
+            f"# 'paint': None # → {paint_styles_wx[-1]}\n"
+            "    'paint': 'rainbow',\n"
+            "# 'smooth_paint': True # → 面塗りを滑らかにする\n"
+            "    'smooth_paint': True,\n"
+            "},\n"
+        )
     s = os.path.splitext(file_name)[0]  # unicode
-    with codecs.open("%s_example1.txt" % s, "w", encoding="UTF-8") as f:
-        f.write("#y = x\n")
-        f.write("#x\ty\n")
+    with codecs.open(f"{s}_example1.txt", "w", encoding="UTF-8") as f:
+        f.write("#y = x\n#x\ty\n")
         for x in np.arange(-1.0, 1.01, 0.1):
-            f.write("{:g}\t{:g}\n".format(x, x))
+            f.write(f"{x}\t{x}\n")
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.cell(row=1, column=1, value="x**2 + y**2")
@@ -2663,7 +2532,7 @@ def make_template(file_name="template.txt"):
             ws.cell(row=i, column=3, value=float(math.sqrt(x**2 + y**2)))
             ws.cell(row=i, column=4, value=float(-0.1 * y))
             ws.cell(row=i, column=5, value=float(0.1 * x))
-    wb.save("%s_example2.xlsx" % s)
+    wb.save(f"{s}_example2.xlsx")
 
     return file_name
 
@@ -3299,7 +3168,7 @@ class TableForNaca4(MyTable):
     def SetValue(self, row, col, value):
         if col == self.COL_4DIGITS:
             try:
-                self.data[row][col] = ("%04d" % int(value))[:4]
+                self.data[row][col] = f"{int(value):04d}"[:4]
             except:
                 self.data[row][col] = None
         elif col == self.COL_COORDINATE:
@@ -7474,10 +7343,10 @@ class FrameMain(wx.Frame):
                     fn = correct_file_name_in_unicode(
                         os.path.relpath(fn, start=os.path.dirname(path))
                     )
-                    s += "    'file_name': '{}',\n".format(
-                        fn.replace("\\", r"\\").replace("'", r"\'")
+                    s += (
+                        "    'file_name': '" + fn.replace("\\", "\\\\").replace("'", "\\'") + "',\n"
+                        + "    'columns': ("
                     )
-                    s += "    'columns': ("
                     for i in (
                         self.textCtrl_vector_column_x.GetValue(),
                         self.textCtrl_vector_column_y.GetValue(),
@@ -7527,25 +7396,25 @@ class FrameMain(wx.Frame):
                     v = (
                         "None"
                         if v == ""
-                        else "'{}'".format(v.replace("\\", r"\\").replace("'", r"\'"))
+                        else ("'" + fn.replace("\\", "\\\\").replace("'", "\\'") + "'")
                     )
-                    s += "    'legend': ({:g}, {:g}, {:g}, {}),\n".format(
-                        float(self.textCtrl_vector_legend_x.GetValue()),
-                        float(self.textCtrl_vector_legend_y.GetValue()),
-                        float(self.textCtrl_vector_legend_u.GetValue()),
-                        v,
+                    s += (
+                        f"    'legend': ({self.textCtrl_vector_legend_x.GetValue()}, "
+                        f"{self.textCtrl_vector_legend_y.GetValue()}, "
+                        f"{self.textCtrl_vector_legend_u.GetValue()}, {v}),\n"
                     )
                 except:
                     s += "    'legend': None,\n"
                 s += "},\n"
             fn = self.filePicker_contour.GetPath()
             if fn != "":
-                s += "{\n    'type': 'contour',\n"
-                s += "    'zorder': {},\n".format(
-                    self.spinCtrl_zorder_contour.GetValue()
+                s += (
+                    "{\n"
+                    "    'type': 'contour',\n"
+                    f"    'zorder': {self.spinCtrl_zorder_contour.GetValue()},\n"
                 )
                 eq = self.filePicker_contour.GetTextCtrl().GetValue()
-                file_plot = True if pat_eq_plot.match(eq) is None else False
+                file_plot = pat_eq_plot.match(eq) is None
                 if file_plot:
                     fn = correct_file_name_in_unicode(
                         os.path.relpath(fn, start=os.path.dirname(path))
@@ -7554,16 +7423,10 @@ class FrameMain(wx.Frame):
                         fn.replace("\\", r"\\").replace("'", r"\'")
                     )
                 else:  # not file_plot
-                    s += "    'equation': '{}',\n".format(eq)
+                    s += f"    'equation': '{eq}',\n"
                 s += (
-                    "    'grid_pattern': "
-                    + str(self.checkBox_contour_grid_pattern.GetValue())
-                    + ",\n"
-                )
-                s += (
-                    "    'show_triangle': "
-                    + str(self.checkBox_contour_show_triangle.GetValue())
-                    + ",\n"
+                    f"    'grid_pattern': {self.checkBox_contour_grid_pattern.GetValue()},\n"
+                    f"    'show_triangle': {self.checkBox_contour_show_triangle.GetValue()},\n"
                 )
                 if file_plot:
                     s += "    'columns': ("
@@ -7582,27 +7445,23 @@ class FrameMain(wx.Frame):
                             s += "'{}', ".format(i.strip("'"))
                         else:
                             try:
-                                s += "{}, ".format(int(i))
+                                s += f"{int(i)}, "
                             except:
-                                s += "'{}', ".format(i.strip("'"))
+                                s += f"'{i.strip("'")}', "
                     s = s[:-2] + "),\n"
                     try:
-                        s += "    'every': {},\n".format(
-                            int(self.textCtrl_contour_every.GetValue())
-                        )
+                        s += f"    'every': {int(self.textCtrl_contour_every.GetValue())},\n"
                     except:
                         s += "    'every': 1,\n"
                 v = self.choice_contour_paint.GetSelection()
                 if v == len(paint_styles) - 1:
                     s += "    'paint': None,\n"
                 else:
-                    s += "    'paint': '{}',\n".format(paint_styles[v])
+                    s += f"    'paint': '{paint_styles[v]}',\n"
                 s += (
-                    "    'smooth_paint': "
-                    + str(self.checkBox_contour_smooth_paint.GetValue())
-                    + ",\n"
+                    f"    'smooth_paint': {self.checkBox_contour_smooth_paint.GetValue()},\n"
+                    "},\n"
                 )
-                s += "},\n"
         except:
             print(sys.exc_info())
         return s, path
