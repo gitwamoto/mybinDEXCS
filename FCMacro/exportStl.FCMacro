@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # exportStl.FCMacro
 # by Yukiharu Iwamoto
-# 2026/12/11 7:42:28 PM
+# 2026/12/11 7:59:53 PM
 
 import os
 import sys
