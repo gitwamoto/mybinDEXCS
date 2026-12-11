@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 # matplotlibwx.py
 # by Yukiharu Iwamoto
-# 2026/11/21 5:54:51 PM
+# 2026/12/2 6:36:24 PM
 
 # Macの場合，文字入力後に引用符が勝手に変わったりしてうまく動かない．
 # 「システム環境設定」→「キーボード」→「ユーザー辞書」→「スマート引用符とスマートダッシュを使用」のチェックを外す．
 
-version = "2026/11/21 5:54:51 PM"
+version = "2026/12/2 6:36:24 PM"
 
 import os
 
@@ -7344,7 +7344,9 @@ class FrameMain(wx.Frame):
                         os.path.relpath(fn, start=os.path.dirname(path))
                     )
                     s += (
-                        "    'file_name': '" + fn.replace("\\", "\\\\").replace("'", "\\'") + "',\n"
+                        "    'file_name': '"
+                        + fn.replace("\\", "\\\\").replace("'", "\\'")
+                        + "',\n"
                         + "    'columns': ("
                     )
                     for i in (
@@ -7576,7 +7578,7 @@ class FrameMain(wx.Frame):
             ) as md:
                 md.ShowModal()
             return
-        r = re.search(b"version\\s*=\\s*'([0-9/ :APM]+)'\n", s[0])
+        m = re.search(b"version\\s*=\\s*['\"]([0-9/ :APM]+)['\"]\n", s[0])
         if r is not None and time_str_a_is_newer_than_b(a=r[1].decode(s[1]), b=version):
             p = correct_file_name_in_unicode(
                 os.path.realpath(decode_if_necessary(__file__))

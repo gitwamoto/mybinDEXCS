@@ -1020,13 +1020,14 @@ class MyModel:
                     # ..............
                     # endsolid 任意の文字列
                     for line in open(tmp_stl, "r"):
-                        if "endsolid" in line:
+                        s = line.lstrip()
+                        if s.startswith("endsolid"):
                             f.write(f"endsolid {i[grid.OBJECT_NAME]}\n")
-                        elif "solid" in line:
+                        elif s.startswith("solid"):
                             f.write(f"solid {i[grid.OBJECT_NAME]}\n")
                         else:
                             f.write(line)
-                            if line.lstrip().startswith("vertex"):
+                            if s.startswith("vertex"):
                                 x, y, z = [float(j) for j in line.split()[1:]]
                                 xmin, ymin, zmin = (
                                     min(xmin, x),
