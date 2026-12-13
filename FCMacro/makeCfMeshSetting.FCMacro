@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 # makeCfMeshSetting.FCMacro
 # by Yukiharu Iwamoto
-# 2026/12/11 7:42:26 PM
+# 2026/12/13 7:19:06 PM
 
-VERSION = "2026/12/11 7:42:26 PM"
+VERSION = "2026/12/13 7:19:06 PM
 
 from PySide import QtCore, QtGui
 from functools import partial
@@ -1047,7 +1047,7 @@ class MyModel:
                 "\n"
                 "// STL表面と交差するすべてのセルを保持し，小さな隙間も捉える．（デフォルト：0）\n"
                 "// STL表面に望まない隙間がある時に，0にすると良い場合がある．\n"
-                f"keepCellsIntersectingBoundary\t{'1' if e is None else e['value']}; "
+                f"keepCellsIntersectingBoundary\t{1 if e is None else e['value']}; "
                 "// 1 active or 0 inactive\n"
             )
             e = dictParse.find_element(
@@ -1061,7 +1061,7 @@ class MyModel:
                 "\n"
                 "// メッシュ生成の最終段階で，セルが意図せず重なったり，"
                 "密着しすぎたりしていないかをチェックし，修正する．（デフォルト：0）\n"
-                f"checkForGluedMesh\t{'1' if e is None else e['value']}; // 1 active or 0 inactive\n"
+                f"checkForGluedMesh\t{1 if e is None else e['value']}; // 1 active or 0 inactive\n"
             )
 
             f.write(f"\nmaxCellSize\t{max_cell_size}; // 必須\n")
@@ -1077,7 +1077,7 @@ class MyModel:
                     min_cell_size = min_cell_size["value"]
             f.write(
                 f"{'// ' if min_cell_size is None else ''}minCellSize\t"
-                f"{'1' if min_cell_size is None else min_cell_size}; // 必須ではない．\n"
+                f"{1 if min_cell_size is None else min_cell_size}; // 必須ではない．\n"
             )
 
             f.write("\n")
@@ -1090,7 +1090,7 @@ class MyModel:
             )["element"]
             f.write(
                 f"{'// ' if e is None else ''}boundaryCellSize\t"
-                f"{'0.5' if e is None else e['value']}; // 必須ではない．\n"
+                f"{0.5 if e is None else e['value']}; // 必須ではない．\n"
             )
             e = dictParse.find_element(
                 meshDict,
@@ -1104,7 +1104,7 @@ class MyModel:
             )["element"]
             f.write(
                 f"{'// ' if e is None else ''}boundaryCellSizeRefinementThickness\t"
-                f"{'5.0' if e is None else e['value']}; // 必須ではない．\n"
+                f"{5.0 if e is None else e['value']}; // 必須ではない．\n"
             )
 
             f.write(
@@ -1127,7 +1127,7 @@ class MyModel:
             )["element"]
             f.write(
                 "\t// 境界層の自動整形．デフォルトは0．\n"
-                f"\toptimiseLayer\t{'1' if e is None else e['value']}; // 1 active or 0 inactive\n"
+                f"\toptimiseLayer\t{1 if e is None else e['value']}; // 1 active or 0 inactive\n"
             )
 
             for dictionary in dictParse.find_all_elements(
@@ -1152,7 +1152,7 @@ class MyModel:
             f.write(
                 "\t\t// パッチでのメッシュの大きさに対する境界層メッシュの厚さ\n"
                 "\t\t// 曲率が強い場所での境界層厚さを制御する．デフォルトは0.3．\n"
-                f"\t\tfeatureSizeFactor\t{'0.3' if e is None else e['value']};\n"
+                f"\t\tfeatureSizeFactor\t{0.3 if e is None else e['value']};\n"
             )
 
             e = dictParse.find_element(
@@ -1165,7 +1165,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t\t// 境界層メッシュ内の隣り合う2点が持つ層厚みの差を，その2点間の距離で割った値の最大許容値．必須ではない．\n"
-                f"\t\trelThicknessTol\t{'0.2' if e is None else e['value']};\n"
+                f"\t\trelThicknessTol\t{0.2 if e is None else e['value']};\n"
             )
             for dictionary in dictParse.find_all_elements(
                 optimisationParameters,
@@ -1238,7 +1238,7 @@ class MyModel:
                     ],
                 )["element"]
                 f.write(
-                    f"\t\t\tallowDiscontinuity\t{'0' if e is None else e['value']}; "
+                    f"\t\t\tallowDiscontinuity\t{0 if e is None else e['value']}; "
                     "// 1 active or 0 inactive\n"
                 )
                 f.write("\t\t}\n")

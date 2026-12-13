@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 # makeSnappyHexMeshSetting.FCMacro
 # by Yukiharu Iwamoto
-# 2026/12/11 7:59:31 PM
+# 2026/12/13 7:18:45 PM
 
-VERSION = "2026/12/11 7:59:31 PM"
+VERSION = "2026/12/13 7:18:45 PM"
 
 from PySide import QtCore, QtGui
 from functools import partial
@@ -1283,7 +1283,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// 各CPUコア（プロセス）が保持できる最大セル数\n"
-                f"\tmaxLocalCells\t{'100000' if e is None else e['value']};\n"
+                f"\tmaxLocalCells\t{100000 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 castellatedMeshControls,
@@ -1292,7 +1292,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// 全CPUコアの合計セル数の限界値（不要なセルを除去する前の値）\n"
-                f"\tmaxGlobalCells\t{'2000000' if e is None else e['value']};\n"
+                f"\tmaxGlobalCells\t{2000000 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 castellatedMeshControls,
@@ -1304,7 +1304,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// 細分化するセルの数がminRefinementCells以下になるまでセルを細分化する．\n"
-                f"\tminRefinementCells\t{'2' if e is None else e['value']};\n"
+                f"\tminRefinementCells\t{2 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 castellatedMeshControls,
@@ -1316,7 +1316,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// 異なる細分化レベル間のセルのバッファ層の数\n"
-                f"\tnCellsBetweenLevels\t{'3' if e is None else e['value']};\n"
+                f"\tnCellsBetweenLevels\t{3 if e is None else e['value']};\n"
                 "\n"
                 "\t// ----- 特徴エッジの細分化 -----\n"
                 "\n"
@@ -1514,7 +1514,7 @@ class MyModel:
             )["element"]
             f.write(
                 "\t// 境界表面を滑らかにする反復回数\n"
-                f"\tnSmoothPatch\t{'3' if e is None else e['value']};\n"
+                f"\tnSmoothPatch\t{3 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 snapControls,
@@ -1524,7 +1524,7 @@ class MyModel:
                 "\n"
                 "\t// 境界表面を滑らかにした後で歪んでしまった内部メッシュを整える\n"
                 "\t// （＝境界のメッシュをなるべく直交させる）反復回数（デフォルト：0）\n"
-                f"\tnSmoothInternal\t{'1' if e is None else e['value']};\n"
+                f"\tnSmoothInternal\t{1 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 snapControls,
@@ -1534,7 +1534,7 @@ class MyModel:
                 "\n"
                 "\t// castellatedMeshで作られた階段状の頂点から(局所的なセル長さ)*toleranceの距離まで境界を探し，\n"
                 "\t// 見つかった境界に頂点を吸着させる．\n"
-                f"\ttolerance\t{'1.0' if e is None else e['value']};\n"
+                f"\ttolerance\t{1.0 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 snapControls,
@@ -1543,7 +1543,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// メッシュ移動（＝表面への吸着を完遂させる）の反復回数\n"
-                f"\tnSolveIter\t{'30' if e is None else e['value']};\n"
+                f"\tnSolveIter\t{30 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 snapControls,
@@ -1552,7 +1552,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// メッシュ移動によるメッシュの歪みを緩和する（＝checkMeshエラーを消す）反復回数\n"
-                f"\tnRelaxIter\t{'5' if e is None else e['value']};\n"
+                f"\tnRelaxIter\t{5 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 snapControls,
@@ -1564,7 +1564,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// 物体の角や特徴線に対して，メッシュを吸着させる反復回数\n"
-                f"\tnFeatureSnapIter\t{'10' if e is None else e['value']};\n"
+                f"\tnFeatureSnapIter\t{10 if e is None else e['value']};\n"
             )
             for element in dictParse.find_all_elements(
                 snapControls,
@@ -1651,7 +1651,7 @@ class MyModel:
                 ],
             )["element"]
             f.write(
-                f"\texpansionRatio\t{'1' if e is None else e['value']}; // mandatory\n"
+                f"\texpansionRatio\t{1 if e is None else e['value']}; // mandatory\n"
             )
             e = dictParse.find_element(
                 addLayersControls,
@@ -1663,7 +1663,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// 壁から最も遠い境界層メッシュの厚さ\n"
-                f"\tfinalLayerThickness\t{'1' if e is None else e['value']};\n"
+                f"\tfinalLayerThickness\t{1 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 addLayersControls,
@@ -1675,7 +1675,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// minThickness以下の厚さになるのであれば，その場所には境界層メッシュを追加しない．\n"
-                f"\tminThickness\t{'0.1' if e is None else e['value']};\n"
+                f"\tminThickness\t{0.1 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 addLayersControls,
@@ -1685,7 +1685,7 @@ class MyModel:
                 "\n"
                 "\t// 狭くて境界層メッシュを追加できない点を中心にして，\n"
                 "\t// nGrow個分の境界層メッシュの範囲には境界層メッシュを追加しない．\n"
-                f"\tnGrow\t{'0' if e is None else e['value']};\n"
+                f"\tnGrow\t{0 if e is None else e['value']};\n"
             )
             f.write(
                 "\n"
@@ -1701,7 +1701,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// 境界層メッシュが追加されたことによるメッシュの歪みを緩和する（＝checkMeshエラーを消す）反復回数\n"
-                f"\tnRelaxIter\t{'3' if e is None else e['value']};\n"
+                f"\tnRelaxIter\t{3 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 addLayersControls,
@@ -1713,7 +1713,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// 壁面から境界層メッシュを追加する方向（法線方向）を整える反復回数\n"
-                f"\tnSmoothSurfaceNormals\t{'1' if e is None else e['value']};\n"
+                f"\tnSmoothSurfaceNormals\t{1 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 addLayersControls,
@@ -1722,7 +1722,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// 境界層メッシュの追加により歪んだ内側メッシュを整える反復回数\n"
-                f"\tnSmoothNormals\t{'3' if e is None else e['value']};\n"
+                f"\tnSmoothNormals\t{3 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 addLayersControls,
@@ -1734,7 +1734,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// メッシュを整える領域の厚さ\n"
-                f"\tnSmoothThickness\t{'10' if e is None else e['value']};\n"
+                f"\tnSmoothThickness\t{10 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 addLayersControls,
@@ -1746,7 +1746,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// メッシュセルのアスペクト比がmaxFaceThicknessRatioより小さいと，境界層メッシュを追加しない．\n"
-                f"\tmaxFaceThicknessRatio\t{'0.5' if e is None else e['value']};\n"
+                f"\tmaxFaceThicknessRatio\t{0.5 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 addLayersControls,
@@ -1759,7 +1759,7 @@ class MyModel:
                 "\n"
                 "\t// 流路幅に対する境界層メッシュの厚さがmaxThicknessToMedialRatioより大きい所では，\n"
                 "\t// 境界層メッシュを薄くしたり，追加しない．\n"
-                f"\tmaxThicknessToMedialRatio\t{'1' if e is None else e['value']};\n"
+                f"\tmaxThicknessToMedialRatio\t{1 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 addLayersControls,
@@ -1772,7 +1772,7 @@ class MyModel:
                 "\n"
                 "\t// 向かい合う壁からの法線が交差する角度がminMedialAxisAngleよりも大きい場合，\n"
                 "\t// 対面する壁がある狭い場所とみなす．\n"
-                f"\tminMedialAxisAngle\t{'90' if e is None else e['value']};\n"
+                f"\tminMedialAxisAngle\t{90 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 addLayersControls,
@@ -1784,7 +1784,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// 境界層メッシュが追加される領域とされない領域の境界に設ける，緩衝セルの数\n"
-                f"\tnBufferCellsNoExtrude\t{'0' if e is None else e['value']};\n"
+                f"\tnBufferCellsNoExtrude\t{0 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 addLayersControls,
@@ -1793,7 +1793,7 @@ class MyModel:
             f.write(
                 "\n"
                 "\t// 境界層メッシュを追加する工程の反復回数\n"
-                f"\tnLayerIter\t{'50' if e is None else e['value']};\n"
+                f"\tnLayerIter\t{50 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 addLayersControls,
@@ -1803,7 +1803,7 @@ class MyModel:
                 "\n"
                 "\t// 境界層メッシュを追加する工程の最終段階で，\n"
                 "\t// メッシュ品質の基準を少し緩めて（Relaxed）追加で修正を行う反復回数\n"
-                f"\tnRelaxedIter\t{'50' if e is None else e['value']};\n"
+                f"\tnRelaxedIter\t{50 if e is None else e['value']};\n"
             )
             for element in dictParse.find_all_elements(
                 addLayersControls,
@@ -1876,7 +1876,7 @@ class MyModel:
             )["element"]
             f.write(
                 "\t\t// 非直交の許容角度．180だと全てを許容する.\n"
-                f"\t\tmaxNonOrtho\t{'75' if e is None else e['value']};\n"
+                f"\t\tmaxNonOrtho\t{75 if e is None else e['value']};\n"
             )
             for element in dictParse.find_all_elements(
                 meshQualityControls,
@@ -1895,7 +1895,7 @@ class MyModel:
                 "\n"
                 "\t// 境界層メッシュの厚みの制限倍率（Scale field）を平滑化する反復回数\n"
                 "\t// errorReductionと一緒に使う．\n"
-                f"\tnSmoothScale\t{'4' if e is None else e['value']};\n"
+                f"\tnSmoothScale\t{4 if e is None else e['value']};\n"
             )
             e = dictParse.find_element(
                 meshQualityControls,
@@ -1908,7 +1908,7 @@ class MyModel:
                 "\n"
                 "\t// 境界層メッシュの品質のエラーが発生した場所で，厚さをerrorReduction倍薄くする．\n"
                 "\t// nSmoothScaleと一緒に使う．\n"
-                f"\terrorReduction\t{'0.75' if e is None else e['value']};\n"
+                f"\terrorReduction\t{0.75 if e is None else e['value']};\n"
             )
             for element in dictParse.find_all_elements(
                 meshQualityControls,
