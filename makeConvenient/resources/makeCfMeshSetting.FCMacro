@@ -4,7 +4,7 @@
 # by Yukiharu Iwamoto
 # 2026/12/13 7:19:06 PM
 
-VERSION = "2026/12/13 7:19:06 PM
+VERSION = "2026/12/13 7:19:06 PM"
 
 from PySide import QtCore, QtGui
 from functools import partial
