@@ -1,7 +1,7 @@
 #!/bin/bash
 # open_in_terminal.sh
 # by Yukiharu Iwamoto
-# 2026/10/7 10:51:36 AM
+# 2026/12/16 8:29:27 PM
 
 # 引数をつけて実行すると，sudoコマンドを行わなくなる．
 
@@ -106,7 +106,7 @@ if [ "$dexcs_version" = "2019" ]; then
 
 	# sudo pipでインストールして欲しいもの
 	if $imsudoer; then
-		for p in numpy scipy matplotlib zenhan GPyOpt geomdl openpyxl requests trimesh \
+		for p in numpy scipy matplotlib zenhan GPyOpt geomdl openpyxl requests trimesh ruff \
 			optuna plotly; do
 			if [ ! -e "/usr/local/lib/python2.7/dist-packages/$p" ]; then
 				sudo pip install "$p"
@@ -210,7 +210,7 @@ else # 2021
 
 	# sudo pipでインストールして欲しいもの
 	if $imsudoer; then
-		for p in zenhan GPyOpt geomdl pyperclip optuna plotly scipy trimesh; do
+		for p in zenhan GPyOpt geomdl pyperclip optuna plotly scipy trimesh ruff; do
 			if [ ! -e "/usr/local/lib/python3.8/dist-packages/$p" ]; then
 				sudo pip install "$p"
 			fi
