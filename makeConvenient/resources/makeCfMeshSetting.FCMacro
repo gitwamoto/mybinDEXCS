@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # makeCfMeshSetting.FCMacro
 # by Yukiharu Iwamoto
-# 2026/12/13 7:19:06 PM
+# 2026/12/18 4:48:14 PM
 
 VERSION = "2026/12/13 7:19:06 PM"
 
@@ -696,7 +696,7 @@ class MyController:
                     )
                     return
                 s.update([m["region_from"], m["region_to"]])
-        regions = list(s)
+        regions = sorted(list(s))
 
         try:
             if len(regions) == 0:
