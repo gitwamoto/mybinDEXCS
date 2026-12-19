@@ -1484,7 +1484,7 @@ class MainControl():
         #実行
         comm = "xfce4-terminal --execute ./run &"
         #cmd = "gnome-terminal --geometry=80x15 --zoom=0.9 -- bash --rcfile /home/et/Desktop/test/run &"
-        #subprocess.call(comm .strip().split(" "))
+        #subprocess.call(comm.strip().split(" "))
         os.system(comm)
 
     def makeCartesianMeshPerform(self, CaseFilePath):

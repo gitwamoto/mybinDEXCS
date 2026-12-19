@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # allowAccessToShareFolder.py
 # by Yukiharu Iwamoto
-# 2019/6/3 9:51:55 PM
+# 2026/12/19 2:40:12 PM
 
 # 使い方
 # (1) 端末で以下を入力し，Enterキーを押す．:
@@ -11,4 +11,4 @@
 
 import os
 import subprocess
-subprocess.call('gpasswd -a %s vboxsf' % os.getlogin(), shell = True)
+subprocess.run(["gpasswd", "-a", os.getlogin() "vboxsf"], check=True)
